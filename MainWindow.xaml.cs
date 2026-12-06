@@ -250,11 +250,7 @@ public partial class MainWindow : Window
                 RecordInfo.Text = $"录制中 · {frame}/{expected} 帧";
 
                 // addAtTick 成功时游戏会自己停；否则 tick 会继续走，这里兜底
-                if (state.Paused && state.Tick >= _recEnd)
-                {
-                    _ = StopRecordingAsync();
-                }
-                else if (state.Tick >= _recEnd + 6)
+                if (state.Tick >= _recEnd)
                 {
                     _ = StopRecordingAsync();
                 }
@@ -1410,7 +1406,10 @@ public partial class MainWindow : Window
 
     private void ApplySettingsToUi()
     {
-        OutputBox.Text = string.IsNullOrWhiteSpace(_settings.OutputDir) ? DefaultOutputDir() : _settings.OutputDir;
+        string output = string.IsNullOrWhiteSpace(_settings.OutputDir) ? DefaultOutputDir() : _settings.OutputDir;
+        try { Directory.CreateDirectory(output); }
+        catch { output = DefaultOutputDir(); }
+        OutputBox.Text = output;
         PresetBox.Text = _settings.StreamPreset;
         FpsBox.Text = _settings.Fps.ToString("0.##", CultureInfo.InvariantCulture);
         FocusSlider.Value = _settings.Focus;
@@ -1481,9 +1480,20 @@ public partial class MainWindow : Window
 
     private static string DefaultOutputDir()
     {
-        string videos = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
-        if (string.IsNullOrWhiteSpace(videos)) videos = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        return Path.Combine(videos, "CS_QuickCut");
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string[] candidates =
+        {
+            string.IsNullOrWhiteSpace(local) ? "" : Path.Combine(local, "CS_QuickCut", "Recordings"),
+            Path.Combine(AppContext.BaseDirectory, "Recordings"),
+            Path.Combine(Path.GetTempPath(), "CS_QuickCut", "Recordings")
+        };
+        foreach (string candidate in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(candidate)) continue;
+            try { Directory.CreateDirectory(candidate); return candidate; }
+            catch { }
+        }
+        return Path.GetTempPath();
     }
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)
