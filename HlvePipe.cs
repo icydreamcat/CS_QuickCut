@@ -171,11 +171,13 @@ public sealed class HlvePipe : IAsyncDisposable
         var text = Encoding.UTF8.GetBytes(command);
         Array.Copy(text, 0, bytes, 16, Math.Min(text.Length, 255));
 
-        await _writeLock.WaitAsync(ct).ConfigureAwait(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(2000);
+        await _writeLock.WaitAsync(timeout.Token).ConfigureAwait(false);
         try
         {
-            await _pipe.WriteAsync(bytes, ct).ConfigureAwait(false);
-            await _pipe.FlushAsync(ct).ConfigureAwait(false);
+            await _pipe.WriteAsync(bytes, timeout.Token).ConfigureAwait(false);
+            await _pipe.FlushAsync(timeout.Token).ConfigureAwait(false);
         }
         finally
         {
