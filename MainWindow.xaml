@@ -1,0 +1,886 @@
+<Window x:Class="CS_QuickCut.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CS_QuickCut"
+        Title="CS QuickCut" Width="582" Height="900"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="True" ResizeMode="NoResize"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        WindowStartupLocation="Manual" Left="960" Top="24">
+
+    <Window.Resources>
+        <Style x:Key="ColumnHandle" TargetType="Button" BasedOn="{StaticResource HandleBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{StaticResource Surface}"
+                                BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Muted}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SectionRule" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{StaticResource Line}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="10,0"/>
+        </Style>
+        <Style x:Key="SectionNum" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+            <Setter Property="FontSize" Value="9.5"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentInk}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+        </Style>
+        <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="0,0,0,1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="TinyBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="MinWidth" Value="0"/>
+        </Style>
+        <Style x:Key="StageBtn" TargetType="Button">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="FontFamily" Value="{StaticResource FontUI}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#FFEAF3EE"/>
+            <Setter Property="Background" Value="#2EFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#36FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#4DFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#66FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HudCheck" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource InkSoft}"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="box" Width="12" Height="12" CornerRadius="3"
+                                    BorderBrush="#FFA8BCB2" BorderThickness="1" Background="Transparent">
+                                <Path x:Name="tick" Data="M 2 6 L 5 9 L 10 3" Stroke="White"
+                                      StrokeThickness="1.5" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="box" Property="Background" Value="{StaticResource Primary}"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Primary}"/>
+                                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Primary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToolTabButton" TargetType="RadioButton">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="0,0,22,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Border x:Name="u" Height="2" Background="Transparent" VerticalAlignment="Bottom"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="u" Property="Background" Value="{StaticResource Ink}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource InkSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolTabs" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <ContentPresenter ContentSource="SelectedContent"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToolTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="0,0,22,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Background="Transparent">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" Margin="0,0,0,2"/>
+                            <Border x:Name="u" Height="2" Background="Transparent"
+                                    VerticalAlignment="Bottom" Margin="0,0,0,0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="u" Property="Background" Value="{StaticResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource InkSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RecBtn" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentHover}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource AccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TinyListItem" TargetType="ListBoxItem">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="b" Background="Transparent" CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource SurfaceAlt}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="30"/>
+            <ColumnDefinition Width="552"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ panel handle (fully hit-testable) ============ -->
+        <Button x:Name="PanelHandle" Grid.Column="0" Width="30" Height="40"
+                Style="{StaticResource ColumnHandle}" Click="PanelHandle_Click"
+                VerticalAlignment="Center" HorizontalAlignment="Center"
+                AutomationProperties.AutomationId="PanelHandle"
+                AutomationProperties.Name="面板把手" ToolTip="收起 / 展开右侧面板">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource Surface}"
+                        BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,0,0,4"/>
+                <Rectangle Width="10" Height="2" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}" Margin="0,0,0,2"/>
+                <Rectangle Width="10" Height="2" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}" Margin="0,0,0,2"/>
+                <Rectangle Width="10" Height="2" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}"/>
+                <TextBlock x:Name="PanelTabText" Text="" FontSize="1" Visibility="Hidden"/>
+            </StackPanel>
+        </Button>
+
+        <!-- ============ floating panel ============ -->
+        <Border Grid.Column="1" Background="{StaticResource Canvas}"
+                BorderBrush="{StaticResource Line}" BorderThickness="1"
+                CornerRadius="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="46"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="100"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="0"/>
+                    <RowDefinition Height="0"/>
+                    <RowDefinition Height="0"/>
+                    <RowDefinition Height="0"/>
+                    <RowDefinition Height="32"/>
+                </Grid.RowDefinitions>
+
+                <!-- ================= HEADER ================= -->
+                <Grid Grid.Row="0" Margin="20,0" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="6" Height="6" CornerRadius="1" Background="{StaticResource Accent}" Margin="0,0,9,0"/>
+                        <TextBlock Text="CS" FontFamily="{StaticResource FontMono}" FontSize="12"
+                                   FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
+                        <TextBlock Text="QUICKCUT" FontFamily="{StaticResource FontMono}" FontSize="9.5"
+                                   Foreground="{StaticResource Muted}" Margin="9,1,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="5" Height="5" Fill="{StaticResource Muted}"
+                                 VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusText" Text="未连接" FontSize="10.5" Foreground="{StaticResource Muted}"
+                                   Margin="7,0,12,0" VerticalAlignment="Center"/>
+                        <Border Width="1" Height="16" Background="{StaticResource LineSoft}" Margin="0,0,12,0"/>
+                        <Button Content="—" Style="{StaticResource IconBtn}" Width="26" Height="26" Padding="0"
+                                Click="Minimize_Click" ToolTip="最小化" AutomationProperties.Name="最小化"/>
+                        <Button Content="✕" Style="{StaticResource IconBtn}" Width="26" Height="26" Padding="0"
+                                Click="Close_Click" ToolTip="关闭" Margin="2,0,0,0" AutomationProperties.Name="关闭"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ================= TICK PLATE ================= -->
+                <Border Grid.Row="2" Background="{StaticResource Ink}" CornerRadius="12" Margin="20,0">
+                    <Grid Margin="16,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="TICK · 64 T/S" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                       Foreground="#FF9DB8AC" Margin="0,0,0,1"/>
+                            <TextBlock x:Name="TickText" Text="—" Style="{StaticResource T.Tick}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="18,10,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="DEMO TIME" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                       Foreground="#FF9DB8AC"/>
+                            <TextBlock x:Name="TimeText" Text="—" FontFamily="{StaticResource FontMono}"
+                                       FontSize="16" FontWeight="Medium" Foreground="{StaticResource Accent}"/>
+                            <TextBlock x:Name="TimeWarn" Text="时间基准异常" FontSize="9"
+                                       Foreground="{StaticResource Accent}" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="RateText" Text="— T/S" FontFamily="{StaticResource FontMono}"
+                                       FontSize="8.5" Foreground="#FF9DB8AC" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="FrameText" Text="FRAME —" FontFamily="{StaticResource FontMono}"
+                                       FontSize="9" Foreground="#FFCFE3D8" HorizontalAlignment="Right"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="0" Width="2" Height="57" HorizontalAlignment="Left"
+                                VerticalAlignment="Top" Margin="-16,19,0,0" Background="{StaticResource Accent}"/>
+                        <Border Grid.Column="0" Grid.ColumnSpan="4" Height="9" VerticalAlignment="Bottom"
+                                Background="#FF2A3B35" CornerRadius="2" Margin="0,0,0,8">
+                            <Rectangle Height="5" Width="2" Fill="{StaticResource Accent}"
+                                       HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Bottom">
+                                <Rectangle.LayoutTransform>
+                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                </Rectangle.LayoutTransform>
+                            </Rectangle>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ================= SCROLLABLE BODY ================= -->
+                <ScrollViewer x:Name="PanelBodyScroll" Grid.Row="4" Grid.RowSpan="4" VerticalScrollBarVisibility="Visible" PreviewMouseWheel="PanelBodyScroll_PreviewMouseWheel"
+                              HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                <StackPanel>
+                <!-- ================= 01 PREVIEW ================= -->
+                <Grid Grid.Row="4" Margin="20,0,20,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="300"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="40"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="28"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="01" Style="{StaticResource SectionNum}" Width="18"/>
+                            <TextBlock Text="预览" Style="{StaticResource T.Section}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SectionRule}"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="PreviewInfo" Text="录制帧 · 1920×1080" FontSize="10.5"
+                                       Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                            <Button x:Name="EngineDofBtn" Content="景深" Style="{StaticResource TinyBtn}"
+                                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource AccentInk}"
+                                    Click="EngineDof_Click" Margin="10,0,0,0"/>
+                            <Button x:Name="PreviewWindowBtn" Content="预览窗 ↗" Style="{StaticResource TinyBtn}"
+                                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource AccentInk}"
+                                    Click="PreviewWindow_Click" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="{StaticResource Stage}" CornerRadius="10" ClipToBounds="True">
+                        <Grid>
+                            <Image x:Name="PreviewImage" Stretch="UniformToFill"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Source, ElementName=PreviewImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Border Width="32" Height="32" CornerRadius="999" BorderBrush="#44CFE3D8" BorderThickness="1"
+                                        HorizontalAlignment="Center">
+                                    <TextBlock Text="◉" FontSize="15" Foreground="#FFCFE3D8" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="未载入 demo" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="#FFF4FAF6" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="拖入 .dem 文件，或按 F8 附加到游戏" FontSize="12.5"
+                                           Foreground="#FFCFE3D8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <!-- overlay transport is intentionally hidden: timeline owns seek/keyframe -->
+                            <Border Visibility="Collapsed" VerticalAlignment="Bottom" Height="34" Background="#B312211C">
+                                <Grid Margin="8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="JumpBox" Grid.Column="0" Width="92" Height="24"
+                                             Style="{StaticResource Field}" Text="12034"
+                                             Background="#22FFFFFF" BorderBrush="#44FFFFFF"
+                                             Foreground="#FFF4FAF6" Padding="6,0,0,2"
+                                             ToolTip="tick 或 时间（mm:ss.mmm）"/>
+                                    <Button x:Name="JumpBtn" Grid.Column="1" Content="跳转" Style="{StaticResource StageBtn}"
+                                            Click="Jump_Click" Margin="4,0,0,0"/>
+                                    <Button x:Name="PauseBtn" Grid.Column="2" Content="暂停/继续"
+                                            Style="{StaticResource StageBtn}" Click="Pause_Click" Margin="4,0,0,0"/>
+                                    <Button x:Name="FlyBtn" Grid.Column="4" Content="飞行" Style="{StaticResource StageBtn}"
+                                            Click="Fly_Click" Margin="4,0,0,0"/>
+                                    <Button x:Name="AddKeyBtn" Grid.Column="5" Content="＋ 关键帧"
+                                            Style="{StaticResource StageBtn}" Click="AddKey_Click" Margin="4,0,0,0"/>
+                                </Grid>
+                            </Border>
+
+
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="PreviewBtn" Grid.Row="4" Height="32"
+                            Style="{StaticResource BtnPrimary}" Click="Preview_Click">
+                        <TextBlock Text="▷  预览当前帧" Foreground="#FFF4FAF6" FontWeight="Medium"/>
+                    </Button>
+
+                    <Grid Grid.Row="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="预览元素" Style="{StaticResource FieldLabel}" Margin="0,0,7,0"/>
+                        <CheckBox x:Name="HudCheck" Grid.Column="1" Content="完整HUD" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="RadarCheck" Grid.Column="2" Content="雷达" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="DeathNoticeCheck" Grid.Column="3" Content="击杀提示" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="TeamIdCheck" Grid.Column="4" Content="队友ID" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="CrosshairCheck" Grid.Column="5" Content="准星" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="ViewModelCheck" Grid.Column="6" Content="手模" Style="{StaticResource HudCheck}"/>
+                    </Grid>
+                </Grid>
+
+                <!-- ================= 02 RECORD / SEGMENTS ================= -->
+                <Grid Grid.Row="6" Margin="20,0,20,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="52"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="02" Style="{StaticResource SectionNum}" Width="18"/>
+                            <TextBlock Text="录制 · 段落" Style="{StaticResource T.Section}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SectionRule}"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="ExportSegmentBtn" Content="导出" Style="{StaticResource TinyBtn}"
+                                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource AccentInk}"
+                                    Click="ExportSegment_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="DeleteSegmentBtn" Content="删除" Style="{StaticResource TinyBtn}"
+                                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource AccentInk}"
+                                    Click="DeleteSegment_Click" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="RecordInfo" Text="未录制" FontSize="9.5" Foreground="{StaticResource Muted}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border x:Name="SegmentTableBorder" Grid.Row="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource LineSoft}"
+                            BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="20"/>
+                                <RowDefinition Height="78"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="8,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="62"/>
+                                        <ColumnDefinition Width="46"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="名称" Style="{StaticResource TableHeadCell}"/>
+                                    <TextBlock Grid.Column="1" Text="起" Style="{StaticResource TableHeadCell}"/>
+                                    <TextBlock Grid.Column="2" Text="止" Style="{StaticResource TableHeadCell}"/>
+                                    <TextBlock Grid.Column="3" Text="时长" Style="{StaticResource TableHeadCell}"/>
+                                    <TextBlock Grid.Column="4" Text="帧" Style="{StaticResource TableHeadCell}"/>
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Row="1">
+                                <ListBox x:Name="SegmentList" Background="Transparent" BorderThickness="0"
+                                         Padding="4,0" ItemContainerStyle="{StaticResource TinyListItem}"
+                                         SelectionChanged="SegmentList_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="64"/>
+                                                    <ColumnDefinition Width="64"/>
+                                                    <ColumnDefinition Width="62"/>
+                                                    <ColumnDefinition Width="46"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TableCell}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding StartText}" Style="{StaticResource TableCellNum}" FontSize="11.5"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding EndText}" Style="{StaticResource TableCellNum}" FontSize="11.5"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding DurationText}" Style="{StaticResource TableCellNum}" FontSize="11.5"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding FramesText}" Style="{StaticResource TableCellNum}" FontSize="11.5"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="SegmentEmptyText" Text="右键时间轴设置起止点" Style="{StaticResource T.Empty}"
+                                           FontSize="10.5"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="116"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Grid Height="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="36"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="OUT" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="OutputBox" Grid.Column="1" Style="{StaticResource Field}"
+                                         ToolTip="录制输出目录"/>
+                                <Button x:Name="BrowseBtn" Grid.Column="2" Content="…" Style="{StaticResource TinyBtn}"
+                                        Width="20" Height="18" Padding="0" Click="Browse_Click" ToolTip="选择输出目录"/>
+                                <TextBlock Grid.Column="3" Text="PRE" Style="{StaticResource FieldLabel}" Margin="5,0,3,0"/>
+                                <TextBox x:Name="PresetBox" Grid.Column="4" Style="{StaticResource Field}"
+                                         ToolTip="streams 预设名"/>
+                                <TextBlock Grid.Column="5" Text="FPS" Style="{StaticResource FieldLabel}" Margin="5,0,3,0"/>
+                                <TextBox x:Name="FpsBox" Grid.Column="6" Style="{StaticResource Field}"/>
+                            </Grid>
+                            <Grid Height="24" Margin="0,2,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="起" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="StartTickBox" Grid.Column="1" Style="{StaticResource Field}"
+                                         IsReadOnly="True" ToolTip="由时间轴右键设置"/>
+                                <TextBlock Grid.Column="2" Text="止" Style="{StaticResource FieldLabel}" Margin="6,0,3,0"/>
+                                <TextBox x:Name="EndTickBox" Grid.Column="3" Style="{StaticResource Field}"
+                                         IsReadOnly="True" ToolTip="由时间轴右键设置"/>
+                                <TextBlock x:Name="ExpectedText" Grid.Column="4" Style="{StaticResource FieldLabel}"
+                                           HorizontalAlignment="Right" Margin="5,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                        <Button x:Name="RecordBtn" Grid.Column="1" Height="32" VerticalAlignment="Bottom"
+                                Style="{StaticResource RecBtn}" Click="Record_Click" FontSize="11.5">
+                            <TextBlock x:Name="RecordBtnText" Text="开始录制" Foreground="{StaticResource Ink}"
+                                       FontWeight="Medium"/>
+                        </Button>
+                    </Grid>
+                </Grid>
+
+                <!-- ================= TOOLS TABS ================= -->
+                <Grid Grid.Row="8" Margin="20,0,20,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32"/>
+                        <RowDefinition Height="320"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <RadioButton x:Name="CameraTabButton" GroupName="ToolTabs" IsChecked="True"
+                                     Style="{StaticResource ToolTabButton}" Checked="ToolTab_Checked">
+                            <TextBlock Text="相机"/>
+                        </RadioButton>
+                        <RadioButton x:Name="DofTabButton" GroupName="ToolTabs" Visibility="Collapsed"
+                                     Style="{StaticResource ToolTabButton}" Checked="ToolTab_Checked">
+                            <TextBlock Text="景深"/>
+                        </RadioButton>
+                        <RadioButton x:Name="LogTabButton" GroupName="ToolTabs"
+                                     Style="{StaticResource ToolTabButton}" Checked="ToolTab_Checked">
+                            <TextBlock Text="日志"/>
+                        </RadioButton>
+                        <Button Content="引擎景深" Style="{StaticResource TinyBtn}" Height="22"
+                                Background="Transparent" BorderThickness="0"
+                                Foreground="{StaticResource AccentInk}" Click="EngineDof_Click"
+                                Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TabControl x:Name="ToolTabs" Grid.Row="1" Style="{StaticResource ToolTabs}" SelectedIndex="0">
+                        <TabItem Header="" Style="{StaticResource ToolTab}">
+                            <Grid>
+                                <ScrollViewer x:Name="MainScroll" VerticalScrollBarVisibility="Hidden"
+                                              HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
+                                              PreviewMouseWheel="MainScroll_PreviewMouseWheel">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="RefreshBtn" Content="刷新" Style="{StaticResource TinyBtn}" Height="18"
+                                                    Click="RefreshKeys_Click" Margin="0,0,3,0"/>
+                                            <Button x:Name="EnableBtn" Grid.Column="1" Content="启用" Style="{StaticResource TinyBtn}" Height="18"
+                                                    Click="EnableCampath_Click" Margin="0,0,3,0"/>
+                                            <Button x:Name="DisableBtn" Grid.Column="2" Content="停用" Style="{StaticResource TinyBtn}" Height="18"
+                                                    Click="DisableCampath_Click" Margin="0,0,3,0"/>
+                                            <Button x:Name="DeleteKeyBtn" Grid.Column="3" Content="删除" Style="{StaticResource TinyBtn}" Height="18"
+                                                    Click="DeleteKey_Click" Margin="0,0,3,0"/>
+                                            <Button x:Name="ApplyKeyBtn" Grid.Column="4" Content="应用" Style="{StaticResource TinyBtn}" Height="18"
+                                                    Click="ApplyKeyEdit_Click" Margin="0,0,3,0"/>
+                                        </Grid>
+
+                                        <Border x:Name="CameraTableBorder" Background="{StaticResource Surface}" BorderBrush="{StaticResource LineSoft}"
+                                                BorderThickness="1" CornerRadius="6">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="20"/>
+                                                    <RowDefinition Height="176"/>
+                                                </Grid.RowDefinitions>
+                                                <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="6,0">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="28"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="80"/>
+                                                            <ColumnDefinition Width="46"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="#" Style="{StaticResource TableHeadCell}"/>
+                                                        <TextBlock Grid.Column="1" Text="TICK" Style="{StaticResource TableHeadCell}"/>
+                                                        <TextBlock Grid.Column="2" Text="TIME" Style="{StaticResource TableHeadCell}"/>
+                                                        <TextBlock Grid.Column="3" Text="FOV" Style="{StaticResource TableHeadCell}"/>
+                                                    </Grid>
+                                                </Border>
+                                                <Grid Grid.Row="1">
+                                                    <ListBox x:Name="KeyList" Background="Transparent" BorderThickness="0"
+                                                             Padding="2,0" ItemContainerStyle="{StaticResource TinyListItem}"
+                                                             SelectionMode="Single"
+                                                             SelectionChanged="KeyList_SelectionChanged">
+                                                        <ListBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="28"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="80"/>
+                                                                        <ColumnDefinition Width="46"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="{Binding Index}" Style="{StaticResource TableCellNum}" FontSize="11"/>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Tick}" Style="{StaticResource TableCellNum}" FontSize="10"/>
+                                                                    <TextBlock Grid.Column="2" Text="{Binding Time}" Style="{StaticResource TableCellNum}" FontSize="10"/>
+                                                                    <TextBlock Grid.Column="3" Text="{Binding Fov}" Style="{StaticResource TableCellNum}" FontSize="10"/>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ListBox.ItemTemplate>
+                                                    </ListBox>
+                                                    <TextBlock Text="载入 demo 后添加相机关键帧 · 按 F5" FontSize="10">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource T.Empty}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasItems, ElementName=KeyList}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+
+                                        <Grid Margin="0,4,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="X" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyXBox" Grid.Column="1" Style="{StaticResource Field}" Margin="0,0,6,0"/>
+                                            <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyYBox" Grid.Column="3" Style="{StaticResource Field}" Margin="0,0,6,0"/>
+                                            <TextBlock Grid.Column="4" Text="Z" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyZBox" Grid.Column="5" Style="{StaticResource Field}"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="P" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyPitchBox" Grid.Column="1" Style="{StaticResource Field}" Margin="0,0,6,0"/>
+                                            <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyYawBox" Grid.Column="3" Style="{StaticResource Field}" Margin="0,0,6,0"/>
+                                            <TextBlock Grid.Column="4" Text="R" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyRollBox" Grid.Column="5" Style="{StaticResource Field}"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="50"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="TICK" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyTickBox" Grid.Column="1" Style="{StaticResource Field}" Margin="0,0,6,0"/>
+                                            <TextBlock Grid.Column="2" Text="FOV" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox x:Name="KeyFovBox" Grid.Column="3" Style="{StaticResource Field}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <ScrollBar x:Name="PanelScroll" Orientation="Vertical" Width="8"
+                                           HorizontalAlignment="Right" Minimum="0" Maximum="1"
+                                           ViewportSize="1" SmallChange="24" Opacity="0"
+                                           ValueChanged="PanelScroll_ValueChanged"/>
+                            </Grid>
+                        </TabItem>
+
+                        <TabItem Header="" Style="{StaticResource ToolTab}" Visibility="Collapsed">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="58"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="对焦" Style="{StaticResource FieldLabel}"/>
+                                        <Slider x:Name="FocusSlider" Grid.Column="1" Minimum="0.3" Maximum="50" Value="8.4"
+                                                ValueChanged="Focus_Changed" Margin="6,0"/>
+                                        <TextBlock x:Name="FocusVal" Grid.Column="2" Text="8.4 m" Style="{StaticResource T.Data}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="58"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="光圈" Style="{StaticResource FieldLabel}"/>
+                                        <Slider x:Name="FStopSlider" Grid.Column="1" Minimum="0.7" Maximum="16" Value="2.0"
+                                                ValueChanged="FStop_Changed" Margin="6,0"/>
+                                        <TextBlock x:Name="FStopVal" Grid.Column="2" Text="f/2.0" Style="{StaticResource T.Data}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="58"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="焦距" Style="{StaticResource FieldLabel}"/>
+                                        <Slider x:Name="FocalSlider" Grid.Column="1" Minimum="12" Maximum="200" Value="35"
+                                                ValueChanged="Focal_Changed" Margin="6,0"/>
+                                        <TextBlock x:Name="FocalVal" Grid.Column="2" Text="35 mm" Style="{StaticResource T.Data}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="58"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="CoC" Style="{StaticResource FieldLabel}"/>
+                                        <Slider x:Name="CocSlider" Grid.Column="1" Minimum="0.25" Maximum="4" Value="1.4"
+                                                ValueChanged="Coc_Changed" Margin="6,0"/>
+                                        <TextBlock x:Name="CocVal" Grid.Column="2" Text="1.4×" Style="{StaticResource T.Data}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,2,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="AddDofBtn" Content="加关键帧" Style="{StaticResource TinyBtn}"
+                                                Click="AddDofKey_Click" Margin="0,0,3,0"/>
+                                        <Button x:Name="DeleteDofBtn" Grid.Column="1" Content="删除" Style="{StaticResource TinyBtn}"
+                                                Click="DeleteDofKey_Click" Margin="3,0"/>
+                                        <Button x:Name="SaveDofBtn" Grid.Column="2" Content="保存 JSON" Style="{StaticResource TinyBtn}"
+                                                Click="SaveDof_Click" Margin="3,0,0,0"/>
+                                    </Grid>
+                                    <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource LineSoft}"
+                                            BorderThickness="1" CornerRadius="6" Margin="0,4,0,0">
+                                        <ListBox x:Name="DofList" Height="54" Background="Transparent" BorderThickness="0"
+                                                 Padding="2,0" ItemContainerStyle="{StaticResource TinyListItem}"
+                                                 SelectionMode="Single">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="82"/>
+                                                            <ColumnDefinition Width="54"/><ColumnDefinition Width="46"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Tick}" Style="{StaticResource TableCellNum}" FontSize="9.5"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Time}" Style="{StaticResource TableCellNum}" FontSize="9.5"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding Focus}" Style="{StaticResource TableCellNum}" FontSize="9.5"/>
+                                                        <TextBlock Grid.Column="3" Text="{Binding FStop}" Style="{StaticResource TableCellNum}" FontSize="9.5"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <TabItem Header="" Style="{StaticResource ToolTab}">
+                            <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource LineSoft}"
+                                    BorderThickness="1" CornerRadius="6">
+                                <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource FontMono}"
+                                         FontSize="9.5" Foreground="{StaticResource InkSoft}" Background="Transparent"
+                                         BorderThickness="0" Height="146" VerticalContentAlignment="Top" Padding="8,6"/>
+                            </Border>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+                </StackPanel>
+                </ScrollViewer>
+
+                <!-- ================= FOOTER ================= -->
+                <Border Grid.Row="9" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="20,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="F5" FontFamily="{StaticResource FontMono}" FontSize="9" Foreground="{StaticResource AccentInk}" Margin="0,0,3,0"/>
+                        <TextBlock Text="关键帧" FontSize="9.5" Foreground="{StaticResource Muted}" Margin="0,0,10,0"/>
+                        <TextBlock Text="F7" FontFamily="{StaticResource FontMono}" FontSize="9" Foreground="{StaticResource AccentInk}" Margin="0,0,3,0"/>
+                        <TextBlock Text="录制" FontSize="9.5" Foreground="{StaticResource Muted}" Margin="0,0,10,0"/>
+                        <TextBlock Text="F9" FontFamily="{StaticResource FontMono}" FontSize="9" Foreground="{StaticResource AccentInk}" Margin="0,0,3,0"/>
+                        <TextBlock Text="飞行" FontSize="9.5" Foreground="{StaticResource Muted}" Margin="0,0,10,0"/>
+                        <TextBlock Text="F8" FontFamily="{StaticResource FontMono}" FontSize="9" Foreground="{StaticResource AccentInk}" Margin="0,0,3,0"/>
+                        <TextBlock Text="暂停" FontSize="9.5" Foreground="{StaticResource Muted}" Margin="0,0,10,0"/>
+                        <TextBlock Text="F6" FontFamily="{StaticResource FontMono}" FontSize="9" Foreground="{StaticResource AccentInk}" Margin="0,0,3,0"/>
+                        <TextBlock Text="显隐" FontSize="9.5" Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="TimelineInfo" Text="" FontFamily="{StaticResource FontMono}" FontSize="8.5"
+                                   Foreground="{StaticResource Muted}" HorizontalAlignment="Right"
+                                   Margin="0,0,2,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ================= HIDDEN LEGACY TIMELINE FORM ================= -->
+                <Grid Grid.Row="0" Visibility="Collapsed">
+                    <TextBox x:Name="TotalTickBox" Text="600000"/>
+                    <Button x:Name="FitTimelineBtn" Click="FitTimeline_Click"/>
+                    <local:TimelineControl x:Name="Timeline" Height="1"/>
+                    <Button x:Name="PlayPauseBtn" Click="PlayPause_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

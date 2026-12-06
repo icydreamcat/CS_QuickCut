@@ -1,0 +1,275 @@
+<Window x:Class="CS_QuickCut.TimelineWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CS_QuickCut"
+        Title="CS QuickCut Timeline" Height="230" Width="1600"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        ResizeMode="NoResize" WindowStartupLocation="Manual"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+
+    <Window.Resources>
+        <Style x:Key="DockInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DockLabel" TargetType="TextBlock" BasedOn="{StaticResource T.Micro}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DockDivider" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Background" Value="{StaticResource Line}"/>
+            <Setter Property="Margin" Value="8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DockColumnHandle" TargetType="Button" BasedOn="{StaticResource HandleBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{StaticResource Surface}"
+                                BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Muted}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GripLine" TargetType="Rectangle">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="2"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+            <Setter Property="Fill" Value="#FFA9C2B7"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="202"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============ unified drag handle (same pill language as panel) ============ -->
+        <!-- ============ dock card ============ -->
+        <Border x:Name="DockCard" Grid.Row="1" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" CornerRadius="18" Margin="24,0,24,0"
+                Padding="20,12,20,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="32"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="82"/>
+                    <RowDefinition Height="4"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="32"/>
+                </Grid.RowDefinitions>
+
+                <!-- camera / role / mode row -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="CAMERA" Style="{StaticResource DockLabel}" FontFamily="{StaticResource FontNum}"
+                               Margin="0,0,8,0"/>
+                    <Button x:Name="RoleBtn" Content="角色相机" Style="{StaticResource DockBtn}"
+                            Click="Role_Click" Margin="0,0,4,0"/>
+                    <Button x:Name="CustomBtn" Content="自定义" Style="{StaticResource DockBtn}"
+                            Click="Custom_Click" Margin="0,0,8,0"/>
+                    <Button Content="◀" Style="{StaticResource DockBtn}" Width="34" Padding="0"
+                            FontSize="10" Click="PrevPlayer_Click" Margin="0,0,4,0"/>
+                    <Button Content="▶" Style="{StaticResource DockBtn}" Width="34" Padding="0"
+                            FontSize="10" Click="NextPlayer_Click" Margin="0,0,8,0"/>
+                    <TextBox x:Name="PlayerBox" Width="150" Style="{StaticResource DockInput}"
+                             ToolTip="玩家名字" Margin="0,0,4,0"/>
+                    <Button Content="切" Style="{StaticResource DockBtn}" Width="40" Padding="0"
+                            Click="ApplyPlayer_Click" Margin="0,0,8,0"/>
+                    <Button Content="第一人称" Style="{StaticResource DockBtn}" Click="FirstPerson_Click"/>
+
+                    <Border Style="{StaticResource DockDivider}"/>
+
+                    <TextBlock Text="原版时间轴" Style="{StaticResource DockLabel}" Margin="0,0,8,0"/>
+                    <Button x:Name="GameUiOffBtn" Tag="0" Width="34" Padding="0"
+                            Style="{StaticResource DockBtn}" Click="GameUiMode_Click" Margin="0,0,4,0">
+                        <TextBlock x:Name="GameUiOffText" Text="关" Foreground="{StaticResource Ink}"/>
+                    </Button>
+                    <Button x:Name="GameUiMinBtn" Tag="1" Width="34" Padding="0"
+                            Style="{StaticResource DockBtn}" Click="GameUiMode_Click" Margin="0,0,4,0">
+                        <TextBlock x:Name="GameUiMinText" Text="简" Foreground="{StaticResource Ink}"/>
+                    </Button>
+                    <Button x:Name="GameUiFullBtn" Tag="2" Width="34" Padding="0"
+                            Style="{StaticResource DockBtn}" Click="GameUiMode_Click" Margin="0,0,8,0">
+                        <TextBlock x:Name="GameUiFullText" Text="全" Foreground="{StaticResource Ink}"/>
+                    </Button>
+                    <Button x:Name="XrayBtn" Style="{StaticResource DockBtn}"
+                            Click="Xray_Click">
+                        <TextBlock x:Name="XrayBtnText" Text="X光"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
+
+                    <Border Style="{StaticResource DockDivider}"/>
+
+                    <Button x:Name="RecordPathBtn" Content="● 录制路径" Style="{StaticResource DockBtnAccent}"
+                            Click="RecordPath_Click" Margin="0,0,4,0"/>
+                    <Button x:Name="SmoothBtn" Content="平滑路径" Style="{StaticResource DockBtn}"
+                            Click="Smooth_Click"/>
+                    <TextBlock x:Name="PathInfo" Style="{StaticResource T.Caption}" VerticalAlignment="Center"
+                               Margin="12,0,0,0"/>
+                </StackPanel>
+
+                <Grid Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
+                <ScrollViewer HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="SegmentStrip">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource LineSoft}"
+                                        BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Medium"
+                                                   Foreground="{StaticResource InkSoft}" MaxWidth="90"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding DurationText}" FontFamily="{StaticResource FontMono}"
+                                                   FontSize="9" Foreground="{StaticResource Muted}" Margin="7,1,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="SegmentStripEmpty" Text="暂无段落 · 右键时间轴设置起止点"
+                           FontSize="10.5" Foreground="{StaticResource Muted}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsHitTestVisible="False"/>
+                </Grid>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,18,0">
+                        <TextBlock Text="DEMO" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                   Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="DockDemoText" Text="—" FontFamily="{StaticResource FontMono}"
+                                   FontSize="10" Foreground="{StaticResource InkSoft}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,0">
+                        <TextBlock Text="TICKRATE" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                   Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="DockTickrateText" Text="64 T/S" FontFamily="{StaticResource FontMono}"
+                                   FontSize="10" Foreground="{StaticResource InkSoft}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,0">
+                        <TextBlock Text="REC" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                   Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="DockRecText" Text="—" FontFamily="{StaticResource FontMono}"
+                                   FontSize="10" Foreground="{StaticResource AccentInk}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="TIME" FontFamily="{StaticResource FontMono}" FontSize="8"
+                                   Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="DockTimeText" Text="—" FontFamily="{StaticResource FontMono}"
+                                   FontSize="10" Foreground="{StaticResource InkSoft}"/>
+                    </StackPanel>
+                </StackPanel>
+                </Grid>
+
+                <!-- timeline surface -->
+                <Border Grid.Row="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource LineSoft}"
+                        BorderThickness="1" CornerRadius="{StaticResource R.Inner}" ClipToBounds="True">
+                    <local:TimelineControl x:Name="Timeline" Margin="0" PreviewMouseWheel="Timeline_PreviewMouseWheel"/>
+                </Border>
+
+                <!-- horizontal scrollbar sits directly under the ruler labels -->
+                <ScrollBar x:Name="TimelineScroll" Grid.Row="4" Orientation="Horizontal"
+                           Minimum="0" Maximum="600000" ViewportSize="60000" Value="0"
+                           Margin="2,0,2,0" Foreground="{StaticResource Accent}"
+                           ValueChanged="TimelineScroll_ValueChanged"/>
+
+                <!-- bottom control row -->
+                <Grid Grid.Row="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="PlayBtn" Content="暂停" Style="{StaticResource DockBtnOn}"
+                                MinWidth="60" Click="Play_Click" Margin="0,0,12,0"/>
+
+                        <StackPanel x:Name="SpeedPanel" Orientation="Horizontal" Margin="0,0,12,0">
+                            <Button Content="0.1×" Tag="0.1" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click"/>
+                            <Button Content="0.25×" Tag="0.25" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                            <Button Content="0.5×" Tag="0.5" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                            <Button Content="1×" Tag="1" Style="{StaticResource DockBtnOn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                            <Button Content="2×" Tag="2" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                            <Button Content="4×" Tag="4" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                            <Button Content="8×" Tag="8" Style="{StaticResource DockBtn}"
+                                    Click="SpeedGear_Click" Margin="4,0,0,0"/>
+                        </StackPanel>
+
+                        <Button Content="−" Style="{StaticResource DockBtn}" Width="34" Padding="0"
+                                Click="ZoomOut_Click" ToolTip="缩小" AutomationProperties.Name="缩小"/>
+                        <Button Content="+" Style="{StaticResource DockBtn}" Width="34" Padding="0"
+                                Click="ZoomIn_Click" Margin="4,0,0,0" ToolTip="放大"
+                                AutomationProperties.Name="放大"/>
+                        <Button Content="全部" Style="{StaticResource DockBtn}" Click="Fit_Click"
+                                Margin="8,0,0,0"/>
+
+                        <Border Style="{StaticResource DockDivider}"/>
+
+                        <TextBlock Text="总" Style="{StaticResource DockLabel}" Margin="0,0,8,0"/>
+                        <TextBox x:Name="TotalBox" Width="96" Style="{StaticResource DockInput}"
+                                 ToolTip="从游戏内时间轴读总 tick；如 74:15 = 285120" Margin="0,0,12,0"/>
+
+                        <Button x:Name="AddKeyBtn" Content="+ 关键帧" Style="{StaticResource DockBtn}"
+                                Click="AddKey_Click"/>
+                        <Button x:Name="DelKeyBtn" Content="删除" Style="{StaticResource DockBtn}"
+                                Click="DeleteKey_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="CurrentText" Grid.Column="1" Style="{StaticResource T.Caption}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,2,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Button x:Name="TimelineHandle" Grid.Row="0" Width="72" Height="24"
+                Style="{StaticResource DockColumnHandle}" Click="TimelineHandle_Click"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Panel.ZIndex="5"
+                AutomationProperties.AutomationId="TimelineHandle"
+                AutomationProperties.Name="时间轴把手" ToolTip="收起 / 展开时间轴">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource Surface}"
+                        BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,0,7,0"/>
+                <Rectangle Width="2" Height="9" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}" Margin="0,0,3,0"/>
+                <Rectangle Width="2" Height="9" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}" Margin="0,0,3,0"/>
+                <Rectangle Width="2" Height="9" RadiusX="1" RadiusY="1" Fill="{StaticResource Muted}"/>
+                <TextBlock x:Name="TimelineChevron" Text="" FontSize="1" Visibility="Hidden"/>
+            </StackPanel>
+        </Button>
+
+    </Grid>
+</Window>
