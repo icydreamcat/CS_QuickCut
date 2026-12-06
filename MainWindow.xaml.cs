@@ -50,6 +50,7 @@ public partial class MainWindow : Window
     private bool _rangeInitialized;
     private bool? _lastConnected;
     private readonly SemaphoreSlim _uiSettingsLock = new(1, 1);
+    private int _uiSettingsVersion;
 
     private const double UnitsPerMeter = 39.37;
 
@@ -66,7 +67,8 @@ public partial class MainWindow : Window
 
         foreach (var check in new[] { HudCheck, RadarCheck, DeathNoticeCheck, TeamIdCheck, CrosshairCheck, ViewModelCheck })
         {
-            check.Click += UiCheck_Changed;
+            check.Checked += UiCheck_Changed;
+            check.Unchecked += UiCheck_Changed;
         }
 
 
@@ -362,6 +364,9 @@ public partial class MainWindow : Window
 
     private async void UiCheck_Changed(object sender, RoutedEventArgs e)
     {
+        int version = ++_uiSettingsVersion;
+        await Task.Delay(80);
+        if (version != _uiSettingsVersion) return;
         await ApplyUiSettingsAsync();
     }
 
