@@ -150,10 +150,11 @@ public partial class TimelineWindow : Window
 
     private void PositionBelowMain()
     {
+        var work = ScreenGeometry.GetWorkArea(_main);
         Height = BarHeight;
-        Width = SystemParameters.PrimaryScreenWidth;
-        Left = 0;
-        Top = SystemParameters.PrimaryScreenHeight - BarHeight;
+        Width = work.Width;
+        Left = work.Left;
+        Top = work.Bottom - BarHeight;
     }
 
     private void UpdateHandleGlyph()

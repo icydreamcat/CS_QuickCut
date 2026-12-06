@@ -456,14 +456,16 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="预览元素" Style="{StaticResource FieldLabel}" Margin="0,0,7,0"/>
                         <CheckBox x:Name="HudCheck" Grid.Column="1" Content="完整HUD" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
                         <CheckBox x:Name="RadarCheck" Grid.Column="2" Content="雷达" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
                         <CheckBox x:Name="DeathNoticeCheck" Grid.Column="3" Content="击杀提示" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
                         <CheckBox x:Name="TeamIdCheck" Grid.Column="4" Content="队友ID" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
-                        <CheckBox x:Name="CrosshairCheck" Grid.Column="5" Content="准星" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
-                        <CheckBox x:Name="ViewModelCheck" Grid.Column="6" Content="手模" Style="{StaticResource HudCheck}"/>
+                        <CheckBox x:Name="DeathOnlyCheck" Grid.Column="5" Content="仅击杀提示" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="CrosshairCheck" Grid.Column="6" Content="准星" Style="{StaticResource HudCheck}" Margin="0,0,10,0"/>
+                        <CheckBox x:Name="ViewModelCheck" Grid.Column="7" Content="手模" Style="{StaticResource HudCheck}"/>
                     </Grid>
                 </Grid>
 
@@ -613,7 +615,7 @@
                     <StackPanel Grid.Row="0" Orientation="Horizontal">
                         <RadioButton x:Name="CameraTabButton" GroupName="ToolTabs" IsChecked="True"
                                      Style="{StaticResource ToolTabButton}" Checked="ToolTab_Checked">
-                            <TextBlock Text="相机"/>
+                            <TextBlock Text="关键帧"/>
                         </RadioButton>
                         <RadioButton x:Name="DofTabButton" GroupName="ToolTabs" Visibility="Collapsed"
                                      Style="{StaticResource ToolTabButton}" Checked="ToolTab_Checked">

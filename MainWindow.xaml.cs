@@ -65,7 +65,7 @@ public partial class MainWindow : Window
 
         InitializeComponent();
 
-        foreach (var check in new[] { HudCheck, RadarCheck, DeathNoticeCheck, TeamIdCheck, CrosshairCheck, ViewModelCheck })
+        foreach (var check in new[] { HudCheck, RadarCheck, DeathNoticeCheck, TeamIdCheck, CrosshairCheck, ViewModelCheck, DeathOnlyCheck })
         {
             check.Checked += UiCheck_Changed;
             check.Unchecked += UiCheck_Changed;
@@ -118,6 +118,10 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        var work = ScreenGeometry.GetWorkArea(this);
+        Left = Math.Min(Math.Max(work.Left, Left), Math.Max(work.Left, work.Right - Width));
+        Top = Math.Min(Math.Max(work.Top, Top), Math.Max(work.Top, work.Bottom - Height));
+
         if (_timelineWindow == null)
         {
             _timelineWindow = new TimelineWindow(this);
@@ -380,7 +384,8 @@ public partial class MainWindow : Window
             bool death = DeathNoticeCheck.IsChecked == true;
             bool team = TeamIdCheck.IsChecked == true;
             bool cross = CrosshairCheck.IsChecked == true;
-            bool anyElement = hud || radar || death || team || cross;
+            bool deathOnly = DeathOnlyCheck.IsChecked == true;
+            bool anyElement = hud || radar || death || team || cross || deathOnly;
 
             await ExecAsync("mirv_cvar_unhide_all");
             await ExecAsync("mirv_cvar_unlock_sv_cheats");
@@ -392,6 +397,7 @@ public partial class MainWindow : Window
             await ExecAsync($"cl_drawhud_force_radar {(radar ? 0 : -1)}");
             await ExecAsync($"cl_drawhud_force_deathnotices {(death ? 0 : -1)}");
             await ExecAsync($"cl_drawhud_force_teamid_overhead {(team ? 0 : -1)}");
+            await ExecAsync($"cl_draw_only_deathnotices {(deathOnly ? 1 : 0)}");
             await ExecAsync($"cl_crosshairalpha {(cross ? 255 : 0)}");
             await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
             // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
@@ -407,7 +413,10 @@ public partial class MainWindow : Window
     private bool AnyPanoramaUi() =>
         HudCheck.IsChecked == true || RadarCheck.IsChecked == true ||
         DeathNoticeCheck.IsChecked == true || TeamIdCheck.IsChecked == true ||
-        CrosshairCheck.IsChecked == true;
+        CrosshairCheck.IsChecked == true || DeathOnlyCheck.IsChecked == true;
+
+    // 预览和录制必须走同一条捕获路径：有 HUD 就 afterUi，没有才 beforeUi。
+    private string CaptureMode() => AnyPanoramaUi() ? "afterUi" : "beforeUi";
 
     private string UiModeText()
     {
@@ -815,7 +824,7 @@ public partial class MainWindow : Window
             // 预览不改 demo_ui_mode / demoui；HUD 选项只改游戏 HUD 本身。
             // beforeUi 本身就不含 HUD，干净画面由捕获点保证。
             await Task.Delay(200);
-            string capture = "beforeUi"; // 预览始终取干净场景，HUD 选项只作用于导出
+            string capture = CaptureMode();
             await ExecAsync($"mirv_streams edit cutlinePreview capture {capture}");
             await ExecAsync("mirv_streams edit cutlinePreview settings afxClassic");
 
@@ -1046,6 +1055,7 @@ public partial class MainWindow : Window
             KeyYawBox.Text = key.Yaw.ToString("0.###", CultureInfo.InvariantCulture);
             KeyRollBox.Text = key.Roll.ToString("0.###", CultureInfo.InvariantCulture);
             Timeline.CurrentTick = key.Tick;
+            RequestSeek(key.Tick);
         }
     }
 
@@ -1089,7 +1099,9 @@ public partial class MainWindow : Window
 
         await ExecAsync($"mirv_campath load \"{_campathPath}\"");
         await ExecAsync("mirv_campath offset 0");
+        await ExecAsync("mirv_campath enabled 1");
         RebuildCamKeys();
+        RequestSeek(tick);
         Log("已更新选中关键帧");
     }
 
@@ -1200,7 +1212,7 @@ public partial class MainWindow : Window
 
         await ExecAsync("mirv_streams remove cutline");
         await ExecAsync("mirv_streams add normal cutline");
-        await ExecAsync("mirv_streams edit cutline capture beforeUi");
+        await ExecAsync($"mirv_streams edit cutline capture {CaptureMode()}");
         await ExecAsync($"mirv_streams edit cutline settings {streamSettings}");
         await ApplyUiSettingsAsync();
         await Task.Delay(200);
@@ -1442,12 +1454,11 @@ public partial class MainWindow : Window
 
     private void RestoreWindowPosition()
     {
-        double sw = SystemParameters.PrimaryScreenWidth;
-        double sh = SystemParameters.PrimaryScreenHeight;
-        Height = 876;
+        var work = ScreenGeometry.GetWorkArea(this);
+        Height = Math.Min(876, Math.Max(480, work.Height - 48));
         _panelOpen = true;
-        Left = sw - Width - 24;
-        Top = 24;
+        Left = work.Right - Width - 24;
+        Top = work.Top + 24;
     }
 
     private const double HandleWidth = 30;
@@ -1456,7 +1467,8 @@ public partial class MainWindow : Window
     {
         _panelOpen = !_panelOpen;
         if (PanelTabText != null) PanelTabText.Text = _panelOpen ? "›" : "‹";
-        double target = _panelOpen ? SystemParameters.PrimaryScreenWidth - 24 - Width : SystemParameters.PrimaryScreenWidth - HandleWidth;
+        var work = ScreenGeometry.GetWorkArea(this);
+        double target = _panelOpen ? work.Right - 24 - Width : work.Right - HandleWidth;
         MotionHelper.AnimateTo(this, target, Top, 300);
     }
 
