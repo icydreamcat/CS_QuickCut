@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 
 namespace CS_QuickCut;
 
@@ -53,17 +55,19 @@ public partial class TimelineWindow : Window
         Height = BarHeight;
         Left = 0;
         Top = sh - BarHeight;
+        _main.LocationChanged += (_, _) => { if (IsLoaded) PositionBelowMain(); };
+        _main.SizeChanged += (_, _) => { if (IsLoaded) PositionBelowMain(); };
         Loaded += (_, _) =>
         {
             _barOpen = true;
             Height = BarHeight;
             DockCard.Visibility = Visibility.Visible;
-            Top = SystemParameters.PrimaryScreenHeight - BarHeight;
+            PositionBelowMain();
             UpdateHandleGlyph();
             Dispatcher.BeginInvoke(() =>
             {
                 if (!_barOpen) _barOpen = true;
-                Top = SystemParameters.PrimaryScreenHeight - BarHeight;
+                PositionBelowMain();
                 UpdateHandleGlyph();
             }, DispatcherPriority.ApplicationIdle);
         };
@@ -135,6 +139,34 @@ public partial class TimelineWindow : Window
     {
         if (SegmentStripEmpty != null)
             SegmentStripEmpty.Visibility = _main.Segments.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
+
+    private void PositionBelowMain()
+    {
+        try
+        {
+            IntPtr main = new WindowInteropHelper(_main).Handle;
+            IntPtr self = new WindowInteropHelper(this).Handle;
+            if (main == IntPtr.Zero || self == IntPtr.Zero) return;
+            if (!GetWindowRect(main, out RECT r)) return;
+
+            int screenW = GetSystemMetrics(0);
+            int screenH = GetSystemMetrics(1);
+            int height = 242;
+            int y = r.Bottom + 8;
+            if (y + height > screenH) y = Math.Max(0, screenH - height);
+
+            // Use physical pixels so the 125%/150% DPI scaling cannot overlap the panel.
+            SetWindowPos(self, new IntPtr(-1), 0, y, screenW, height, 0x0010);
+        }
+        catch { }
     }
 
     private void UpdateHandleGlyph()
