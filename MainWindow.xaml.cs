@@ -1251,7 +1251,15 @@ public partial class MainWindow : Window
             try
             {
                 await ExecAsync($"demo_ui_mode {GameUiMode}");
-                await ExecAsync($"demoui {(GameUiMode == 0 ? 0 : 1)}");
+                if (GameUiMode == 0)
+                {
+                    await ExecAsync("demoui 0");
+                }
+                else
+                {
+                    await ExecAsync("demoui 0");
+                    await ExecAsync("demoui");
+                }
             }
             catch { }
             _stopping = false;

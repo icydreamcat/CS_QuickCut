@@ -330,8 +330,11 @@ public partial class TimelineWindow : Window
         }
         else
         {
-            await _main.SendCommandAsync("demoui 1");
+            // CS2 下 `demoui` 是无参数开关；`demoui 1` 不会打开。
+            // 先关一次，再按目标模式打开，保证不依赖当前状态。
+            await _main.SendCommandAsync("demoui 0");
             await _main.SendCommandAsync($"demo_ui_mode {mode}");
+            await _main.SendCommandAsync("demoui");
         }
         UpdateGameUiButtons();
     }
