@@ -150,23 +150,10 @@ public partial class TimelineWindow : Window
 
     private void PositionBelowMain()
     {
-        try
-        {
-            IntPtr main = new WindowInteropHelper(_main).Handle;
-            IntPtr self = new WindowInteropHelper(this).Handle;
-            if (main == IntPtr.Zero || self == IntPtr.Zero) return;
-            if (!GetWindowRect(main, out RECT r)) return;
-
-            int screenW = GetSystemMetrics(0);
-            int screenH = GetSystemMetrics(1);
-            int height = 242;
-            int y = r.Bottom + 8;
-            if (y + height > screenH) y = Math.Max(0, screenH - height);
-
-            // Use physical pixels so the 125%/150% DPI scaling cannot overlap the panel.
-            SetWindowPos(self, new IntPtr(-1), 0, y, screenW, height, 0x0010);
-        }
-        catch { }
+        Height = BarHeight;
+        Width = SystemParameters.PrimaryScreenWidth;
+        Left = 0;
+        Top = SystemParameters.PrimaryScreenHeight - BarHeight;
     }
 
     private void UpdateHandleGlyph()

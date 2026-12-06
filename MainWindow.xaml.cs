@@ -1404,7 +1404,7 @@ public partial class MainWindow : Window
     {
         double sw = SystemParameters.PrimaryScreenWidth;
         double sh = SystemParameters.PrimaryScreenHeight;
-        Height = 900;
+        Height = 876;
         _panelOpen = true;
         Left = sw - Width - 24;
         Top = 24;
