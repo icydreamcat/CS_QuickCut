@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -48,6 +49,7 @@ public partial class MainWindow : Window
     private bool _panelOpen = true;
     private bool _rangeInitialized;
     private bool? _lastConnected;
+    private readonly SemaphoreSlim _uiSettingsLock = new(1, 1);
 
     private const double UnitsPerMeter = 39.37;
 
@@ -64,8 +66,6 @@ public partial class MainWindow : Window
 
         foreach (var check in new[] { HudCheck, RadarCheck, DeathNoticeCheck, TeamIdCheck, CrosshairCheck, ViewModelCheck })
         {
-            check.Checked += UiCheck_Changed;
-            check.Unchecked += UiCheck_Changed;
             check.Click += UiCheck_Changed;
         }
 
@@ -371,19 +371,27 @@ public partial class MainWindow : Window
 
     private async Task ApplyUiSettingsAsync()
     {
-        bool hud = HudCheck.IsChecked == true;
+        await _uiSettingsLock.WaitAsync();
+        try
+        {
+            bool hud = HudCheck.IsChecked == true;
 
-        await ExecAsync("mirv_cvar_unhide_all");
-        await ExecAsync("mirv_cvar_unlock_sv_cheats");
-        await ExecAsync("sv_cheats 1");
+            await ExecAsync("mirv_cvar_unhide_all");
+            await ExecAsync("mirv_cvar_unlock_sv_cheats");
+            await ExecAsync("sv_cheats 1");
 
-        await ExecAsync($"cl_drawhud {(hud ? 1 : 0)}");
-        await ExecAsync($"cl_drawhud_force_radar {ForceUi(RadarCheck.IsChecked == true, hud)}");
-        await ExecAsync($"cl_drawhud_force_deathnotices {ForceUi(DeathNoticeCheck.IsChecked == true, hud)}");
-        await ExecAsync($"cl_drawhud_force_teamid_overhead {ForceUi(TeamIdCheck.IsChecked == true, hud)}");
-        await ExecAsync($"cl_crosshairalpha {(CrosshairCheck.IsChecked == true ? 255 : 0)}");
-        await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
-        // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
+            await ExecAsync($"cl_drawhud {(hud ? 1 : 0)}");
+            await ExecAsync($"cl_drawhud_force_radar {ForceUi(RadarCheck.IsChecked == true, hud)}");
+            await ExecAsync($"cl_drawhud_force_deathnotices {ForceUi(DeathNoticeCheck.IsChecked == true, hud)}");
+            await ExecAsync($"cl_drawhud_force_teamid_overhead {ForceUi(TeamIdCheck.IsChecked == true, hud)}");
+            await ExecAsync($"cl_crosshairalpha {(CrosshairCheck.IsChecked == true ? 255 : 0)}");
+            await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
+            // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
+        }
+        finally
+        {
+            _uiSettingsLock.Release();
+        }
     }
 
     private static int ForceUi(bool show, bool hudOn) => !show ? -1 : (hudOn ? 0 : 1);
@@ -901,7 +909,6 @@ public partial class MainWindow : Window
     {
         bool paused = (PlayPauseBtn.Content as string) == "播放";
         await ExecAsync(paused ? "demo_resume" : "demo_pause");
-        if (!paused) await ExecAsync("demoui 0");
         PlayPauseBtn.Content = paused ? "暂停" : "播放";
     }
 

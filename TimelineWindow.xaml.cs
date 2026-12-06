@@ -429,7 +429,6 @@ public partial class TimelineWindow : Window
     {
         bool paused = (PlayBtn.Content as string) == "播放";
         await _main.SendCommandAsync(paused ? "demo_resume" : "demo_pause");
-        if (!paused) await _main.SendCommandAsync("demoui 0");
         PlayBtn.Content = paused ? "暂停" : "播放";
     }
 
