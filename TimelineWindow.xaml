@@ -7,7 +7,8 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False"
         ResizeMode="NoResize" WindowStartupLocation="Manual"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        PreviewMouseWheel="Window_PreviewMouseWheel">
 
     <Window.Resources>
         <Style x:Key="DockInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">

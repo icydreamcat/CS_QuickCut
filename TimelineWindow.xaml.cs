@@ -434,6 +434,14 @@ public partial class TimelineWindow : Window
         await _main.SendCommandAsync($"demo_timescale {speed.ToString(CultureInfo.InvariantCulture)}");
     }
 
+    private void Window_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        var p = e.GetPosition(Timeline);
+        if (p.X < 0 || p.Y < 0 || p.X > Timeline.ActualWidth || p.Y > Timeline.ActualHeight) return;
+        Timeline.Zoom(e.Delta > 0 ? 0.8 : 1.25);
+        e.Handled = true;
+    }
+
     private void Timeline_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
         Timeline.Zoom(e.Delta > 0 ? 0.8 : 1.25);

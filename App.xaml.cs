@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -8,12 +9,20 @@ namespace CS_QuickCut;
 
 public partial class App : Application
 {
+    private static Mutex? _singleInstance;
     [DllImport("user32.dll")]
     private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
 
     public App()
     {
         try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { }
+
+        _singleInstance = new Mutex(true, @"Local\CS_QuickCut_SingleInstance", out bool created);
+        if (!created)
+        {
+            Shutdown();
+            return;
+        }
 
         // WPF 会往 TEMP 下写光标/字体缓存；受限账户或清理过的 TEMP 会直接让控件初始化失败。
         try
