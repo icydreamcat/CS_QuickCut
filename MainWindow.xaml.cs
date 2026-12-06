@@ -62,6 +62,14 @@ public partial class MainWindow : Window
 
         InitializeComponent();
 
+        foreach (var check in new[] { HudCheck, RadarCheck, DeathNoticeCheck, TeamIdCheck, CrosshairCheck, ViewModelCheck })
+        {
+            check.Checked += UiCheck_Changed;
+            check.Unchecked += UiCheck_Changed;
+            check.Click += UiCheck_Changed;
+        }
+
+
         KeyList.ItemsSource = _camKeys;
         DofList.ItemsSource = _dofKeys;
         SegmentList.ItemsSource = _segments;
@@ -356,6 +364,11 @@ public partial class MainWindow : Window
 
     // ---------------- UI 元素 ----------------
 
+    private async void UiCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        await ApplyUiSettingsAsync();
+    }
+
     private async Task ApplyUiSettingsAsync()
     {
         bool hud = HudCheck.IsChecked == true;
@@ -370,8 +383,7 @@ public partial class MainWindow : Window
         await ExecAsync($"cl_drawhud_force_teamid_overhead {ForceUi(TeamIdCheck.IsChecked == true, hud)}");
         await ExecAsync($"cl_crosshairalpha {(CrosshairCheck.IsChecked == true ? 255 : 0)}");
         await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
-        await ExecAsync("demo_ui_mode 0");
-        await ExecAsync("demoui 0");
+        // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
     }
 
     private static int ForceUi(bool show, bool hudOn) => !show ? -1 : (hudOn ? 0 : 1);
@@ -783,7 +795,8 @@ public partial class MainWindow : Window
             await ExecAsync("mirv_streams remove cutlinePreview");
             await ExecAsync("mirv_streams add normal cutlinePreview");
 
-            // 预览不再注入 cl_drawhud / demo_ui_mode 等游戏 UI 状态；
+            await ApplyUiSettingsAsync();
+            // 预览不改 demo_ui_mode / demoui；HUD 选项只改游戏 HUD 本身。
             // beforeUi 本身就不含 HUD，干净画面由捕获点保证。
             await Task.Delay(200);
             string capture = "beforeUi"; // 预览始终取干净场景，HUD 选项只作用于导出
