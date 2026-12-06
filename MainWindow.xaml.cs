@@ -376,16 +376,23 @@ public partial class MainWindow : Window
         try
         {
             bool hud = HudCheck.IsChecked == true;
+            bool radar = RadarCheck.IsChecked == true;
+            bool death = DeathNoticeCheck.IsChecked == true;
+            bool team = TeamIdCheck.IsChecked == true;
+            bool cross = CrosshairCheck.IsChecked == true;
+            bool anyElement = hud || radar || death || team || cross;
 
             await ExecAsync("mirv_cvar_unhide_all");
             await ExecAsync("mirv_cvar_unlock_sv_cheats");
             await ExecAsync("sv_cheats 1");
 
-            await ExecAsync($"cl_drawhud {(hud ? 1 : 0)}");
-            await ExecAsync($"cl_drawhud_force_radar {ForceUi(RadarCheck.IsChecked == true, hud)}");
-            await ExecAsync($"cl_drawhud_force_deathnotices {ForceUi(DeathNoticeCheck.IsChecked == true, hud)}");
-            await ExecAsync($"cl_drawhud_force_teamid_overhead {ForceUi(TeamIdCheck.IsChecked == true, hud)}");
-            await ExecAsync($"cl_crosshairalpha {(CrosshairCheck.IsChecked == true ? 255 : 0)}");
+            // 有任意 HUD 元素时保留正常 HUD 布局，再单独开关元素。
+            // 不能在 cl_drawhud 0 下用 force_radar 1：CS2 会把它画成整屏大地图。
+            await ExecAsync($"cl_drawhud {(anyElement ? 1 : 0)}");
+            await ExecAsync($"cl_drawhud_force_radar {(radar ? 0 : -1)}");
+            await ExecAsync($"cl_drawhud_force_deathnotices {(death ? 0 : -1)}");
+            await ExecAsync($"cl_drawhud_force_teamid_overhead {(team ? 0 : -1)}");
+            await ExecAsync($"cl_crosshairalpha {(cross ? 255 : 0)}");
             await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
             // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
         }
