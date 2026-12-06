@@ -1193,6 +1193,7 @@ public partial class MainWindow : Window
         await ApplyUiSettingsAsync();
         await Task.Delay(200);
         await ExecAsync("mirv_streams record start");
+        await ExecAsync("mirv_cmd clear");
         await ExecAsync("mirv_cmd enabled 1");
         await ExecAsync($"mirv_cmd addAtTick {end} \"mirv_streams record end\"");
         await ExecAsync($"mirv_cmd addAtTick {end} \"demo_pause\"");
