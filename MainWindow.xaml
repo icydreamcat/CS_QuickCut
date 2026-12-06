@@ -296,6 +296,10 @@
                                  VerticalAlignment="Center"/>
                         <TextBlock x:Name="StatusText" Text="未连接" FontSize="10.5" Foreground="{StaticResource Muted}"
                                    Margin="7,0,12,0" VerticalAlignment="Center"/>
+                        <Button x:Name="HlaeConfigBtn" Content="HLAE 配置" Style="{StaticResource TinyBtn}" Height="24"
+                                Click="ConfigureHlae_Click" Margin="0,0,6,0" ToolTip="检测/下载并配置 HLAE"/>
+                        <Button x:Name="LaunchGameBtn" Content="启动 CS2" Style="{StaticResource TinyBtn}" Height="24"
+                                Click="LaunchGame_Click" Margin="0,0,10,0" ToolTip="通过已配置的 HLAE 启动 CS2"/>
                         <Border Width="1" Height="16" Background="{StaticResource LineSoft}" Margin="0,0,12,0"/>
                         <Button Content="—" Style="{StaticResource IconBtn}" Width="26" Height="26" Padding="0"
                                 Click="Minimize_Click" ToolTip="最小化" AutomationProperties.Name="最小化"/>

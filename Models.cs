@@ -6,6 +6,7 @@ public sealed class AppSettings
 {
     public string PipeName { get; set; } = "hlve";
     public string OutputDir { get; set; } = "";
+    public string HlaeDir { get; set; } = "";
     public string StreamPreset { get; set; } = "afxDefault";
     public double Fps { get; set; } = 60;
     public double Focus { get; set; } = 8.4;

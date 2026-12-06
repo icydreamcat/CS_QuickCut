@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         _seekTimer.Tick += OnSeekTimerTick;
 
         ApplySettingsToUi();
+        UpdateHlaeUi();
         RestoreWindowPosition();
         MainScroll.ScrollChanged += MainScroll_ScrollChanged;
         MainScroll.ScrollToTop();
@@ -1564,6 +1565,84 @@ public partial class MainWindow : Window
         if (e.ChangedButton == MouseButton.Left)
         {
             try { DragMove(); } catch { }
+        }
+    }
+
+    private async void ConfigureHlae_Click(object sender, RoutedEventArgs e)
+    {
+        await EnsureHlaeAsync(forcePrompt: true);
+    }
+
+    private async Task<bool> EnsureHlaeAsync(bool forcePrompt)
+    {
+        string dir = HlaeLauncher.ResolveDir(_settings.HlaeDir);
+        if (HlaeLauncher.IsInstalled(dir))
+        {
+            _settings.HlaeDir = dir;
+            SettingsStore.Save(_settings);
+            UpdateHlaeUi();
+            if (forcePrompt)
+                MessageBox.Show("HLAE 已配置：\n" + dir, "HLAE 配置",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
+        }
+
+        var answer = MessageBox.Show(
+            "本机还没有配置 HLAE。\n\n" +
+            "是否从 GitHub 下载 CS_QuickCut 使用的 HLAE " + HlaeInstaller.Version + "？\n" +
+            "下载后会自动配置到：\n" + HlaeLauncher.DefaultDir,
+            "HLAE 配置", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return false;
+
+        HlaeConfigBtn.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<string>(Log);
+            await HlaeInstaller.DownloadAndInstallAsync(HlaeLauncher.DefaultDir, progress);
+            _settings.HlaeDir = HlaeLauncher.DefaultDir;
+            SettingsStore.Save(_settings);
+            UpdateHlaeUi();
+            MessageBox.Show("HLAE 配置完成。\n现在可以点击“启动 CS2”。", "HLAE 配置",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log("HLAE 配置失败: " + ex.Message);
+            MessageBox.Show("HLAE 配置失败：\n" + ex.Message, "HLAE 配置",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+        finally
+        {
+            HlaeConfigBtn.IsEnabled = true;
+        }
+    }
+
+    private void UpdateHlaeUi()
+    {
+        if (HlaeConfigBtn != null)
+            HlaeConfigBtn.Content = HlaeLauncher.IsInstalled(_settings.HlaeDir) ? "HLAE 已配置" : "HLAE 配置";
+    }
+
+    private async void LaunchGame_Click(object sender, RoutedEventArgs e)
+    {
+        LaunchGameBtn.IsEnabled = false;
+        try
+        {
+            if (!HlaeLauncher.IsInstalled(HlaeLauncher.ResolveDir(_settings.HlaeDir)))
+            {
+                if (!await EnsureHlaeAsync(forcePrompt: false)) return;
+            }
+
+            var result = HlaeLauncher.Launch(_settings.HlaeDir);
+            Log(result.Message);
+            if (!result.Ok)
+                MessageBox.Show(result.Message, "启动 CS2", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            LaunchGameBtn.IsEnabled = true;
         }
     }
 
