@@ -70,6 +70,9 @@ public partial class MainWindow : Window
             check.Checked += UiCheck_Changed;
             check.Unchecked += UiCheck_Changed;
         }
+        DeathOnlyCheck.Checked += HudMode_Changed;
+        DeathOnlyCheck.Unchecked += HudMode_Changed;
+        UpdateHudModeState();
 
 
         KeyList.ItemsSource = _camKeys;
@@ -118,10 +121,6 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        var work = ScreenGeometry.GetWorkArea(this);
-        Left = Math.Min(Math.Max(work.Left, Left), Math.Max(work.Left, work.Right - Width));
-        Top = Math.Min(Math.Max(work.Top, Top), Math.Max(work.Top, work.Bottom - Height));
-
         if (_timelineWindow == null)
         {
             _timelineWindow = new TimelineWindow(this);
@@ -205,6 +204,10 @@ public partial class MainWindow : Window
 
             StatusDot.Fill = new SolidColorBrush(connected ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0x64, 0x74, 0x8B));
             if (!_recording) StatusText.Text = connected ? "已连接" : "未连接";
+            if (connected)
+            {
+                _ = RefreshCampathAsync();
+            }
             if (!connected && _recording)
             {
                 _recording = false;
@@ -391,14 +394,27 @@ public partial class MainWindow : Window
             await ExecAsync("mirv_cvar_unlock_sv_cheats");
             await ExecAsync("sv_cheats 1");
 
-            // 有任意 HUD 元素时保留正常 HUD 布局，再单独开关元素。
-            // 不能在 cl_drawhud 0 下用 force_radar 1：CS2 会把它画成整屏大地图。
-            await ExecAsync($"cl_drawhud {(anyElement ? 1 : 0)}");
-            await ExecAsync($"cl_drawhud_force_radar {(radar ? 0 : -1)}");
-            await ExecAsync($"cl_drawhud_force_deathnotices {(death ? 0 : -1)}");
-            await ExecAsync($"cl_drawhud_force_teamid_overhead {(team ? 0 : -1)}");
-            await ExecAsync($"cl_draw_only_deathnotices {(deathOnly ? 1 : 0)}");
-            await ExecAsync($"cl_crosshairalpha {(cross ? 255 : 0)}");
+            if (deathOnly)
+            {
+                // 仅击杀提示是全局 HUD 模式，优先于单元素开关；此时不再叠加 force 组合。
+                await ExecAsync("cl_drawhud 1");
+                await ExecAsync("cl_draw_only_deathnotices 1");
+                await ExecAsync("cl_drawhud_force_radar -1");
+                await ExecAsync("cl_drawhud_force_deathnotices 0");
+                await ExecAsync("cl_drawhud_force_teamid_overhead -1");
+                await ExecAsync("cl_crosshairalpha 0");
+            }
+            else
+            {
+                // 有任意 HUD 元素时保留正常 HUD 布局，再单独开关元素。
+                // 不能在 cl_drawhud 0 下用 force_radar 1：CS2 会把它画成整屏大地图。
+                await ExecAsync("cl_draw_only_deathnotices 0");
+                await ExecAsync($"cl_drawhud {(anyElement ? 1 : 0)}");
+                await ExecAsync($"cl_drawhud_force_radar {(radar ? 0 : -1)}");
+                await ExecAsync($"cl_drawhud_force_deathnotices {(death ? 0 : -1)}");
+                await ExecAsync($"cl_drawhud_force_teamid_overhead {(team ? 0 : -1)}");
+                await ExecAsync($"cl_crosshairalpha {(cross ? 255 : 0)}");
+            }
             await ExecAsync($"r_drawviewmodel {(ViewModelCheck.IsChecked == true ? 1 : 0)}");
             // 不改 demo_ui_mode / demoui：原版时间轴只由底部面板控制。
         }
@@ -406,6 +422,18 @@ public partial class MainWindow : Window
         {
             _uiSettingsLock.Release();
         }
+    }
+
+    private void HudMode_Changed(object sender, RoutedEventArgs e) => UpdateHudModeState();
+
+    private void UpdateHudModeState()
+    {
+        bool only = DeathOnlyCheck.IsChecked == true;
+        HudCheck.IsEnabled = !only;
+        RadarCheck.IsEnabled = !only;
+        DeathNoticeCheck.IsEnabled = !only;
+        TeamIdCheck.IsEnabled = !only;
+        CrosshairCheck.IsEnabled = !only;
     }
 
     private static int ForceUi(bool show, bool hudOn) => !show ? -1 : (hudOn ? 0 : 1);
@@ -951,6 +979,7 @@ public partial class MainWindow : Window
 
     private async Task RefreshCampathAsync()
     {
+        try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "keyframe-debug.log"), $"{DateTime.Now:HH:mm:ss.fff} refresh connected={_pipe.Connected}\n"); } catch { }
         if (!_pipe.Connected)
         {
             Log("未连接，无法读取 campath");
@@ -979,6 +1008,7 @@ public partial class MainWindow : Window
 
             _campath = doc;
             RebuildCamKeys();
+            try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "keyframe-debug.log"), $"{DateTime.Now:HH:mm:ss.fff} keys={_camKeys.Count}\n"); } catch { }
             Log($"已读取 {_camKeys.Count} 个关键帧");
         }
         catch (Exception ex)
@@ -1454,11 +1484,10 @@ public partial class MainWindow : Window
 
     private void RestoreWindowPosition()
     {
-        var work = ScreenGeometry.GetWorkArea(this);
-        Height = Math.Min(876, Math.Max(480, work.Height - 48));
+        Height = 876;
         _panelOpen = true;
-        Left = work.Right - Width - 24;
-        Top = work.Top + 24;
+        Left = SystemParameters.PrimaryScreenWidth - Width - 24;
+        Top = 24;
     }
 
     private const double HandleWidth = 30;
@@ -1467,8 +1496,9 @@ public partial class MainWindow : Window
     {
         _panelOpen = !_panelOpen;
         if (PanelTabText != null) PanelTabText.Text = _panelOpen ? "›" : "‹";
-        var work = ScreenGeometry.GetWorkArea(this);
-        double target = _panelOpen ? work.Right - 24 - Width : work.Right - HandleWidth;
+        double target = _panelOpen
+            ? SystemParameters.PrimaryScreenWidth - 24 - Width
+            : SystemParameters.PrimaryScreenWidth - HandleWidth;
         MotionHelper.AnimateTo(this, target, Top, 300);
     }
 
